@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(255, 255, 255, 0.02);
+      --border: rgba(255, 255, 255, 0.06);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+                        radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.1) 0px, transparent 50%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 850px;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 0.35rem;
+      border-radius: 12px;
+      margin-bottom: 2.5rem;
+      width: fit-content;
+    }
+
+    nav button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    nav button.active {
+      background: var(--accent);
+      color: var(--text);
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Grid Layout for Registration */
+    .register-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .register-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-left: 0.25rem;
+    }
+
+    input {
+      background: rgba(17, 24, 39, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    /* Strength Bar */
+    .strength-wrapper {
+      margin-top: 0.5rem;
+    }
+
+    .strength-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .strength-bar {
+      height: 100%;
+      width: 0;
+      transition: all 0.3s ease;
+    }
+
+    .strength-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Requirements Checklist */
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .checklist li {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: color 0.3s ease;
+    }
+
+    .checklist li.valid {
+      color: var(--success);
+    }
+
+    /* Profile Preview Card */
+    .preview-card {
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      height: fit-content;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent) 0%, #06b6d4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: white;
+    }
+
+    .preview-username {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.25rem;
+      word-break: break-all;
+    }
+
+    .preview-email {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      word-break: break-all;
+    }
+
+    .preview-stat {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    button[type="submit"] {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.9rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    button[type="submit"]:hover {
+      background: var(--accent-hover);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav id="nav-tabs">
+      <button id="btn-home" class="active" onclick="route('home')">Home</button>
+      <button id="btn-register" onclick="route('register')">Register</button>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home" class="page active">
+      <div class="card">
+        <h2>Dashboard Portal</h2>
+        <p>This application implements structured client-side routing, interactive DOM tracking, and complex input validation models.</p>
+        <p>Switch to the registration section using the navigation tab interface to configure username, email, and password credential settings.</p>
+      </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="register" class="page">
+      <div class="card">
+        <h2>Create Account</h2>
+        <div class="register-grid">
+          <!-- Form Panel -->
+          <div>
+            <form action="/submit" method="POST" onsubmit="return validateForm(event)">
+              <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="user123" oninput="updatePreview()" required>
+              </div>
+
+              <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="user@domain.com" oninput="updatePreview()" required>
+              </div>
+
+              <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" oninput="checkPassword()" required>
+                
+                <div class="strength-wrapper">
+                  <div class="strength-track">
+                    <div id="strength-bar" class="strength-bar"></div>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span id="strength-label" class="strength-text" style="color: var(--danger);">Weak</span>
+                  </div>
+                </div>
+
+                <ul class="checklist">
+                  <li id="req-len">✓ 8+ chars</li>
+                  <li id="req-up">✓ Uppercase</li>
+                  <li id="req-low">✓ Lowercase</li>
+                  <li id="req-num">✓ Number</li>
+                  <li id="req-spec">✓ Special</li>
+                </ul>
+              </div>
+
+              <button type="submit">Complete Registration</button>
+            </form>
+          </div>
+
+          <!-- Real-time DOM Preview Panel -->
+          <div>
+            <div class="preview-card">
+              <div id="preview-avatar" class="avatar">U</div>
+              <div id="view-username" class="preview-username">Username</div>
+              <div id="view-email" class="preview-email">user@domain.com</div>
+              <div class="preview-stat">
+                <span class="text-secondary">Password Security</span>
+                <span id="view-strength" class="text-danger">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function route(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('#nav-tabs button').forEach(b => b.classList.remove('active'));
+
+      const targetPage = document.getElementById(page);
+      const targetBtn = document.getElementById('btn-' + page);
+      
+      if (targetPage && targetBtn) {
+        targetPage.classList.add('active');
+        targetBtn.classList.add('active');
+        if (window.location.hash !== '#' + page) {
+          history.pushState(null, '', '#' + page);
+        }
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      const page = window.location.hash.substring(1) || 'home';
+      route(page);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const page = window.location.hash.substring(1) || 'home';
+      route(page);
+    });
+
+    function checkPassword() {
+      const p = document.getElementById('password').value;
+      const bar = document.getElementById('strength-bar');
+      const label = document.getElementById('strength-label');
+      const percentView = document.getElementById('view-strength');
+
+      // Rules
+      const rules = {
+        len: p.length >= 8,
+        up: /[A-Z]/.test(p),
+        low: /[a-z]/.test(p),
+        num: /\d/.test(p),
+        spec: /[^A-Za-z0-9]/.test(p)
+      };
+
+      // Toggle checklists
+      let score = 0;
+      for (const [key, met] of Object.entries(rules)) {
+        const item = document.getElementById('req-' + key);
+        if (met) {
+          item.classList.add('valid');
+          score += 20;
+        } else {
+          item.classList.remove('valid');
+        }
+      }
+
+      // Update Bar and Labels
+      bar.style.width = score + '%';
+      percentView.innerText = score + '%';
+
+      if (score <= 40) {
+        bar.style.backgroundColor = 'var(--danger)';
+        label.innerText = 'Weak';
+        label.style.color = 'var(--danger)';
+        percentView.className = 'text-danger';
+      } else if (score <= 80) {
+        bar.style.backgroundColor = 'var(--warning)';
+        label.innerText = 'Medium';
+        label.style.color = 'var(--warning)';
+        percentView.className = 'text-warning';
+      } else {
+        bar.style.backgroundColor = 'var(--success)';
+        label.innerText = 'Strong';
+        label.style.color = 'var(--success)';
+        percentView.className = 'text-success';
+      }
+    }
+
+    function updatePreview() {
+      const u = document.getElementById('username').value.trim();
+      const e = document.getElementById('email').value.trim();
+
+      document.getElementById('view-username').innerText = u || 'Username';
+      document.getElementById('view-email').innerText = e || 'user@domain.com';
+      document.getElementById('preview-avatar').innerText = u ? u.charAt(0).toUpperCase() : 'U';
+    }
+
+    function validateForm(e) {
+      const p = document.getElementById('password').value;
+      const strong = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+      if (!strong.test(p)) {
+        e.preventDefault();
+        alert('Password does not meet the complexity requirements.');
+        return false;
+      }
+      return true;
+    }
+  </script>
+</body>
+</html>
